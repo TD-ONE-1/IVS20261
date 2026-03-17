@@ -1,0 +1,110 @@
+﻿let poDetails = [];
+
+$(document).ready(function () {
+    let rowIndex = 0;
+    document.getElementById("addRow").addEventListener("click", function () {
+        rowIndex++;
+        let template = document.getElementById("templateRow");
+        let clone = template.cloneNode(true);
+        clone.style.display = "";
+        clone.id = "";
+
+        clone.querySelectorAll("input, select").forEach(el => {
+            el.name = el.name.replace("[0]", `[${rowIndex}]`);
+        });
+
+        document.getElementById("salesOrderBody").appendChild(clone);
+    });
+    document.addEventListener("click", function (e) {
+        if (e.target && e.target.classList.contains("removeRow")) {
+            e.target.closest("tr").remove();
+        }
+    });
+    $("#ddlCustomerId").change(function () {
+        var customerId = $(this).val();
+
+        if (customerId && customerId !== "0") {
+            $.ajax({
+                url: "/SO/GetPaymentTerm",
+                type: "GET",
+                data: { customerId: customerId },
+                success: function (response) {
+                    if (response.success) {
+                        $("#Master_PaymentTermId").val(response.paymentTermId);
+                        $("#Master_PaymentTerm").val(response.paymentTermName);
+                        $("#paymentTermDiv").show();
+                    } else {
+                        $("#Master_PaymentTermId").val(0);
+                        $("#Master_PaymentTerm").val("");
+                        $("#paymentTermDiv").hide();
+                    }
+                }
+            });
+        } else {
+            $("#PaymentTerm").val("");
+            $("#paymentTermDiv").hide();
+        }
+    });
+    $("#btnSaveSO").click(function () {
+        let master = {
+            WarehouseId: $("[name='Master.WarehouseId']").val(),
+            CustomerId: $("[name='Master.CustomerId']").val(),
+            ReferenceNo: $("[name='Master.ReferenceNo']").val(),
+            SODate: $("[name='Master.SODate']").val(),
+            PaymentTermId: $("#Master_PaymentTermId").val(), 
+        };
+
+        if (master.CustomerId == 0 || !master.ReferenceNo || !master.SODate) {
+            toastr.error("Please fill all required master fields.");
+            return;
+        }
+
+        let soDetails = [];
+        $("#salesOrderBody tr").each(function () {
+            if ($(this).attr("id") === "templateRow") return; // skip template
+
+            let desc = $(this).find("input[name*='Description']").val();
+            let prodId = $(this).find("select[name*='ProductId']").val();
+            let qty = $(this).find("input[name*='Quantity']").val();
+            let rate = $(this).find("input[name*='Rate']").val();
+            let tax = $(this).find("input[name*='TaxPercentage']").val();
+
+            if (prodId && prodId != 0) {
+                soDetails.push({
+                    Description: desc,
+                    ProductId: prodId,
+                    Quantity: qty,
+                    Rate: rate,
+                    TaxPercentage: tax
+                });
+            }
+        });
+
+        if (soDetails.length === 0) {
+            toastr.error("Please add at least one detail.");
+            return;
+        }
+
+        let payload = {
+            Master: master,
+            Details: soDetails
+        };
+
+        $.ajax({
+            url: "/SO/SaveSO",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(payload),
+            success: function (response) {
+                if (typeof response === "string") {
+                    response = JSON.parse(response);
+                }
+                toastr.success(response.message);
+                window.location.href = "/SO/Index";
+            },
+            error: function () {
+                toastr.error("Error while saving PO.");
+            }
+        });
+    });
+});

@@ -1,0 +1,182 @@
+﻿<!DOCTYPE html>
+@using Newtonsoft.Json
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <meta name="keywords" content="pharma, company, medicine">
+    <title>Accounting System</title>
+    <link href="~/assets/images/Logo.png" rel="icon">
+    <!-- Vendor CSS Files -->
+    <link href="https://fonts.gstatic.com" rel="preconnect">
+    <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/quill/quill.snow.css" rel="stylesheet">
+    <link href="~/assets/vendor/quill/quill.bubble.css" rel="stylesheet">
+    <link href="~/assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/assets/css/dataTables.bootstrap.min.css">
+
+    <!-- Template Main CSS File -->
+    <link rel="stylesheet" href="~/ApplicationJS/Grid/css/dataTables.bootstrap.min.css">
+    <link rel="stylesheet" href="~/ApplicationJS/Grid/css/datatables.min.css">
+    <link rel="stylesheet" href="~/ApplicationJS/Grid/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="~/ApplicationJS/Grid/css/buttons.dataTables.min.css">
+    <link rel="stylesheet" href="~/assets/css/SearchableDropDown/select2.min.css">
+    <link href="~/assets/css/style.css" rel="stylesheet">
+    <link href="~/assets/css/master.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+    <style>
+        /* CSS for the loader */
+        .loader-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 2s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======= Header ======= -->
+    <header id="header" class="header fixed-top d-flex align-items-center">
+
+        <div class="d-flex align-items-center justify-content-between">
+            <a href="Home" class="logo d-flex align-items-center">
+                <img src="~/assets/images/Logo.png" alt="">
+                <span class="d-none d-lg-block">Accounting System</span>
+            </a>
+            <i class="bi bi-list toggle-sidebar-btn"></i>
+        </div>
+        <nav class="header-nav ms-auto">
+            <ul class="d-flex align-items-center">
+                <li class="nav-item dropdown pe-3">
+                    <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+                        <img src="~/assets/img/profile-img.jpg" alt="Profile" class="rounded-circle">
+                        <span class="d-none d-md-block dropdown-toggle ps-2">@ViewBag.UserName</span>
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+                        <li class="dropdown-header">
+                            <h6>@ViewBag.UserName</h6>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center" href="@Url.Action("LogOut", "Account")">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Sign Out</span>
+                            </a>
+                        </li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </header>
+    @{
+        var mnuParentList = ViewBag.bmrDetailMenuList as List<Model.MenuModel>;
+        var parentMenus = mnuParentList?.Where(m => m.ParentMenuId == 0).ToList();
+    }
+
+    <aside id="sidebar" class="sidebar">
+        <ul class="sidebar-nav" id="sidebar-nav">
+            @if (parentMenus != null)
+            {
+                foreach (var parent in parentMenus)
+                {
+                    var childMenus = mnuParentList.Where(m => m.ParentMenuId == parent.MenuId).ToList();
+                    var collapseId = $"menu-{parent.MenuId}";
+                    <li class="nav-item">
+                        <a class="nav-link collapsed" data-bs-target="#@collapseId" data-bs-toggle="collapse" href="#">
+                            <i class="bi @(string.IsNullOrEmpty(parent.Icon) ? "bi-folder" : parent.Icon)"></i>
+                            <span>@parent.Name</span>
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </a>
+                        <ul id="@collapseId" class="nav-content collapse" data-bs-parent="#sidebar-nav">
+                            @foreach (var child in childMenus)
+                            {
+                                <li>
+                                    <a href="@Url.Content(child.PageName)">
+                                        <i class="bi bi-circle"></i><span>@child.Name</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+            }
+        </ul>
+    </aside>
+    <main id="main" class="main">
+        <div class="loader-container" id="loaderContainer">
+            <div class="loader"></div>
+        </div>
+        @RenderBody()
+    </main><!-- End #main -->
+    <!-- ======= Footer ======= -->
+    <footer id="footer" class="footer">
+        <div class="copyright"> 2026 <strong><span>TREEDAC.</span></strong> All Rights Reserved. </div>
+    </footer><!-- End Footer -->
+    <!-- Vendor JS Files -->
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/assets/vendor/apexcharts/apexcharts.min.js"></script>
+    <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/chart.js/chart.umd.js"></script>
+    <script src="~/assets/vendor/echarts/echarts.min.js"></script>
+    <script src="~/assets/vendor/php-email-form/validate.js"></script>
+    <!-- Now, load DataTables and its extensions -->
+    <script src="~/ApplicationJS/Grid/js/datatables.min.js"></script>
+    <script src="~/ApplicationJS/Grid/js/dataTables.responsive.min.js"></script>
+    <script src="~/ApplicationJS/Grid/js/dataTables.rowReorder.min.js"></script>
+    <script src="~/ApplicationJS/Grid/js/dataTables.buttons.min.js"></script>
+    <script src="~/ApplicationJS/Grid/js/jszip.min.js"></script>
+    <script src="~/ApplicationJS/Grid/js/pdfmake.min.js"></script>
+    <script src="~/ApplicationJS/Grid/js/vfs_fonts.js"></script>
+    <script src="~/ApplicationJS/Grid/js/buttons.html5.min.js"></script>
+    <!-- Template Main JS File -->
+    <script src="~/assets/js/main.js"></script>
+    <script src="~/assets/js/SearchableDropDown/select2.min.js"></script>
+    <script src="~/assets/vendor/toastr/toastr.min.js"></script>
+    <script src="https://cdn.tiny.cloud/1/86uez9381hget9h0zhqnvduozkm7ga4qq75w7kfb3ep5aqz8/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    <script>
+         $(document).ready(function () {
+
+            if ($('.dt-buttons button').length) {
+                $('.dataTables_wrapper .dataTables_filter').addClass('custom-styles');
+            }
+        });
+
+        $(document)
+            .ajaxStart(function () {
+                document.getElementById('loaderContainer').style.display = 'flex';
+            })
+            .ajaxStop(function () {
+                document.getElementById('loaderContainer').style.display = 'none';
+            })
+            .ajaxError(function () {
+                document.getElementById('loaderContainer').style.display = 'none';
+            });
+    </script>
+</body>
+</html>

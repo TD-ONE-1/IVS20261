@@ -1,0 +1,85 @@
+﻿@{
+    Layout = null;
+}
+@model Model.LoginModel
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Accounting System</title>
+    <link href="~/assets/images/Logo.png" rel="icon">
+    <meta content="" name="description">
+    <meta content="" name="keywords">
+    <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/quill/quill.snow.css" rel="stylesheet">
+    <link href="~/assets/vendor/quill/quill.bubble.css" rel="stylesheet">
+    <link href="~/assets/vendor/remixicon/remixicon.css" rel="stylesheet">
+    <link href="~/assets/vendor/simple-datatables/style.css" rel="stylesheet">
+    <link href="~/css/LoginPage.css" rel="stylesheet">
+</head>
+<body>
+    <main class="main">
+        <div class="containerLogin">
+            <div class="left">
+                <div class="shape one"></div>
+                <div class="shape two"></div>
+                <div class="logo"><img src="~/assets/images/Logo_Image.png" /></div>
+                <div class="content">
+                    <h1>Welcome</h1>
+                    <p>Manage your finances seamlessly. Record transactions, track expenses, and maintain accurate financial records with confidence.</p>
+                </div>
+            </div>
+            <div class="right">
+                <div class="card">
+
+                    <h2>Login</h2>
+                    <div class="subtitle">Access your account to continue</div>
+                    <form id="loginForm" asp-controller="Account" method="post" onsubmit="handleSubmit(event)">
+                        @if (!string.IsNullOrEmpty(ViewBag.InvalidUser))
+                        {
+                            <div class="form-group">
+                                <span class="text-danger validateSpan">@ViewBag.InvalidUser</span>
+                            </div>
+                        }
+                        <div class="form-group">
+                            <label for="username">Userid / Username</label>
+                            <input asp-for="UserName" class="form-control" />
+                            <span asp-validation-for="UserName" class="text-danger"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" asp-for="Password" class="form-control" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+                        <div class="actions">
+                            <a href="#" style="color:var(--primary);text-decoration:none;">Forgot Password?</a>
+                        </div>
+                        <button class="btn btn-primary" type="submit" onclick="setFormAction('Account/Login')">Login</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main><!-- End #main -->
+    <script src="~/assets/vendor/apexcharts/apexcharts.min.js"></script>
+    <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/chart.js/chart.umd.js"></script>
+    <script src="~/assets/vendor/echarts/echarts.min.js"></script>
+    <script src="~/assets/vendor/simple-datatables/simple-datatables.js"></script>
+    <script src="https://cdn.tiny.cloud/1/86uez9381hget9h0zhqnvduozkm7ga4qq75w7kfb3ep5aqz8/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="~/assets/vendor/php-email-form/validate.js"></script>
+    <script>
+        $(document).ready(function () {
+            var notification = '@TempData["Notification"]';
+            if (notification) {
+                toastr.success(notification);
+            }
+        });
+        function setFormAction(action) {
+            document.getElementById('loginForm').action = `/${action}`;
+        }
+    </script>
+</body>
+</html>
